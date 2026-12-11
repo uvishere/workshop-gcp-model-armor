@@ -26,6 +26,7 @@ Launch is next week, and nobody has tried to break it yet. That's your job: find
 
 ### What you need
 - A Google Cloud project with billing turned on. A free trial is fine.
+- At GDG Darwin DevFest 2026? Claim your $5 credit at [g.dev/credits/gdg-darwin-devfest-2026-secure-ai-apps](https://g.dev/credits/gdg-darwin-devfest-2026-secure-ai-apps) first.
 - A web browser. You will work in **Cloud Shell**, a terminal in your browser with Node.js and `gcloud` installed and your login ready.
 - No security or AI experience. If you can copy a command into a terminal, you can follow along.
 
@@ -45,7 +46,13 @@ cd workshop-gcp-model-armor
 
 ### 2. Turn on the APIs
 
-Replace `your-project-id` with your own project ID.
+Replace `your-project-id` with your own project ID. To find it, list the projects you can use and copy the value in the `PROJECT_ID` column:
+
+```bash
+gcloud projects list
+```
+
+Or open the [Cloud Console](https://console.cloud.google.com/) and click the project picker at the top of the page. The ID sits next to each project's name. It is not always the same as the name.
 
 ```bash
 gcloud config set project your-project-id

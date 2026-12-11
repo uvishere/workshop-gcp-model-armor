@@ -1,5 +1,5 @@
-# Node 22: @google-cloud/modelarmor 0.8+ requires it.
-FROM node:22-alpine
+# Node 22+: @google-cloud/modelarmor 0.8+ requires it.
+FROM node:26-alpine
 
 WORKDIR /usr/src/app
 

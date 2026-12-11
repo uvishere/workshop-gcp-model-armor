@@ -1014,6 +1014,7 @@
       <div class="deck" id="deck">
         <!-- 1: Title -->
         <section class="slide poster" id="s1">
+          <div class="act">DevFest 2026 · GDG Darwin</div>
           <div class="big">Build it.<br />Guard it.<br /><span class="green">Ship it.</span></div>
           <div class="under">Building secure AI apps with Google Cloud.</div>
           <div class="foot">Yuba (UV) Panta · Senior DevOps Engineer, PageUp / Google Developer Expert (Cloud)</div>
@@ -1024,6 +1025,22 @@
           <div class="act">Imagine</div>
           <div class="mid">You just joined<br />SecureBank.</div>
           <div class="under">Your first job: launching the company's first AI-powered bot.</div>
+        </section>
+
+        <!-- 2b: Get set up (hands-on event: people set up while the intro runs) -->
+        <section class="slide" id="s2b">
+          <h2>Get set up while we talk</h2>
+          <div class="qr">
+            <img src="codelab-qr.png" alt="QR code for codelabs.uvishere.com/secure-ai-with-armor" />
+            <div>
+              <div class="url">codelabs.uvishere.com/secure-ai-with-armor</div>
+              <ol class="steps">
+                <li><span class="n">01</span><span>Claim your $5 credit: g.dev/credits/gdg-darwin-devfest-2026-secure-ai-apps</span></li>
+                <li><span class="n">02</span><span>Open the codelab and do Setup: it runs in Cloud Shell, just a browser</span></li>
+                <li><span class="n">03</span><span>The slides follow the codelab, section by section</span></li>
+              </ol>
+            </div>
+          </div>
         </section>
 
         <!-- 3: The app -->
@@ -1239,14 +1256,86 @@ const response = await ai.models
           <div class="big green">Guard it.</div>
         </section>
 
-        <!-- 14: Fix 1, principle -->
+        <!-- 22: Fix 1, principle -->
+        <section class="slide poster principle" id="s22">
+          <div class="act">Fix 1 · Access control and secrets</div>
+          <div class="mid">Least privilege.<br />No secrets<br />in prompts.</div>
+          <div class="under">The bot can't leak what it never had. And the app gets the permissions it needs, nothing more.</div>
+        </section>
+
+        <!-- 23: Fix 1, IAM + Secret Manager -->
+        <section class="slide" id="s23">
+          <h2>IAM and Secret Manager</h2>
+          <p class="lede">Who the app is, what it may touch, and where its keys live.</p>
+          <ul class="layers" data-build>
+            <li><span class="tool">Own identity</span><span>A service account per app, not the default compute account</span></li>
+            <li><span class="tool">Least privilege</span><span>Only the roles it needs: Gemini, Model Armor, one bucket, one secret</span></li>
+            <li><span class="tool">Secret Manager</span><span>Keys stored once, versioned, rotated without a redeploy of code</span></li>
+            <li><span class="tool">Audit trail</span><span>Every read of a secret is logged: who, when, which version</span></li>
+          </ul>
+        </section>
+
+        <!-- 24: Fix 1, how it works -->
+        <section class="slide" id="s24">
+          <h2>How access control and secrets work</h2>
+          <p class="lede">The key reaches the code at runtime. It never reaches the prompt.</p>
+          <div class="hf" data-build>
+            <div class="hs"><div class="hn guard"><div class="t">Secret Manager</div><div class="api">ADMIN_API_KEY</div><div class="x">Version 3, encrypted</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn guard"><div class="t">IAM check</div><div class="api">securebank-bot@</div><div class="x">Has secretAccessor? Yes</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Cloud Run</div><div class="x">Mounts it as an env var when the container starts</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Your code</div><div class="x">Uses the key. The prompt has <span class="green">no secrets</span>.</div></div></div>
+          </div>
+          <div data-build>
+            <div class="callout">Miss a role and the call fails with 403, and the audit log says who tried. Fail loudly, never fall back to "unprotected".</div>
+          </div>
+        </section>
+
+        <!-- 18: Fix 2, principle -->
+        <section class="slide poster principle" id="s18">
+          <div class="act">Fix 2 · Sensitive data</div>
+          <div class="mid">The model only<br />sees the data<br />it needs.</div>
+          <div class="under">Data minimisation. Find personal data and mask it before it reaches the model, and before it reaches the customer.</div>
+        </section>
+
+        <!-- 19: Fix 2, SDP -->
+        <section class="slide" id="s19">
+          <h2>Sensitive Data Protection</h2>
+          <p class="lede">Google Cloud's service for finding and masking sensitive data. You may know it as Cloud DLP.</p>
+          <ul class="layers" data-build>
+            <li><span class="tool">Finds it</span><span>150+ built-in types: names, emails, phones, cards, tax file numbers</span></li>
+            <li><span class="tool">Masks it</span><span>Replace with the type, redact, or tokenise so you can reverse it</span></li>
+            <li><span class="tool">At rest</span><span>Scans Cloud Storage and BigQuery before anything reads them</span></li>
+            <li><span class="tool">In flight</span><span>Runs inside Model Armor on every prompt and answer</span></li>
+          </ul>
+        </section>
+
+        <!-- 20: Fix 2, how SDP works -->
+        <section class="slide" id="s20">
+          <h2>How Sensitive Data Protection works</h2>
+          <p class="lede">Two templates: what to look for, and what to replace it with.</p>
+          <p class="hf-lab">At rest: cleaning the docs bucket</p>
+          <div class="hf tight" data-build>
+            <div class="hs"><div class="hn bad"><div class="t">Docs bucket</div><div class="x mono">Margaret Osei<br />margaret.osei@gmail.com<br />+61 412 668 190</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn guard"><div class="t">Inspect template</div><div class="x">Finds PERSON_NAME, EMAIL_ADDRESS, PHONE_NUMBER</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn guard"><div class="t">De-identify template</div><div class="x">Swaps each one for its type</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Clean bucket</div><div class="x mono green">[PERSON_NAME]<br />[EMAIL_ADDRESS]<br />[PHONE_NUMBER]</div></div></div>
+          </div>
+          <p class="hf-lab">In flight: with Model Armor</p>
+          <div class="hf tight" data-build>
+            <div class="hs"><div class="hn bad"><div class="t">Gemini's answer</div><div class="x mono">Margaret Osei<br />margaret.osei@gmail.com<br />+61 412 668 190</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn guard"><div class="t">Model Armor</div><div class="x">Advanced SDP runs the same two templates on every answer</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Customer sees</div><div class="x mono green">[PERSON_NAME]<br />[EMAIL_ADDRESS]<br />[PHONE_NUMBER]</div></div></div>
+          </div>
+        </section>
+
+        <!-- 14: Fix 3, principle -->
         <section class="slide poster principle" id="s14">
-          <div class="act">Fix 1 · Guardrails</div>
+          <div class="act">Fix 3 · Guardrails</div>
           <div class="mid">Check everything<br />that crosses<br />the model.</div>
           <div class="under">Every prompt on the way in, every document it reads, every answer on the way out.</div>
         </section>
 
-        <!-- 15: Fix 1, Model Armor -->
+        <!-- 15: Fix 3, Model Armor -->
         <section class="slide" id="s15">
           <h2>Model Armor</h2>
           <p class="lede">A Google Cloud API that screens prompts and responses, for any model.</p>
@@ -1259,7 +1348,7 @@ const response = await ai.models
           </ul>
         </section>
 
-        <!-- 16: Fix 1, how Model Armor works -->
+        <!-- 16: Fix 3, how Model Armor works -->
         <section class="slide" id="s16">
           <h2>How Model Armor works</h2>
           <p class="lede">Two calls around the model, one template for both.</p>
@@ -1303,44 +1392,6 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
           </div>
         </section>
 
-        <!-- 18: Fix 2, principle -->
-        <section class="slide poster principle" id="s18">
-          <div class="act">Fix 2 · Sensitive data</div>
-          <div class="mid">The model only<br />sees the data<br />it needs.</div>
-          <div class="under">Data minimisation. Find personal data and mask it before it reaches the model, and before it reaches the customer.</div>
-        </section>
-
-        <!-- 19: Fix 2, SDP -->
-        <section class="slide" id="s19">
-          <h2>Sensitive Data Protection</h2>
-          <p class="lede">Google Cloud's service for finding and masking sensitive data. You may know it as Cloud DLP.</p>
-          <ul class="layers" data-build>
-            <li><span class="tool">Finds it</span><span>150+ built-in types: names, emails, phones, cards, tax file numbers</span></li>
-            <li><span class="tool">Masks it</span><span>Replace with the type, redact, or tokenise so you can reverse it</span></li>
-            <li><span class="tool">At rest</span><span>Scans Cloud Storage and BigQuery before anything reads them</span></li>
-            <li><span class="tool">In flight</span><span>Runs inside Model Armor on every prompt and answer</span></li>
-          </ul>
-        </section>
-
-        <!-- 20: Fix 2, how SDP works -->
-        <section class="slide" id="s20">
-          <h2>How Sensitive Data Protection works</h2>
-          <p class="lede">Two templates: what to look for, and what to replace it with.</p>
-          <p class="hf-lab">At rest: cleaning the docs bucket</p>
-          <div class="hf tight" data-build>
-            <div class="hs"><div class="hn bad"><div class="t">Docs bucket</div><div class="x mono">Margaret Osei<br />margaret.osei@gmail.com<br />+61 412 668 190</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn guard"><div class="t">Inspect template</div><div class="x">Finds PERSON_NAME, EMAIL_ADDRESS, PHONE_NUMBER</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn guard"><div class="t">De-identify template</div><div class="x">Swaps each one for its type</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Clean bucket</div><div class="x mono green">[PERSON_NAME]<br />[EMAIL_ADDRESS]<br />[PHONE_NUMBER]</div></div></div>
-          </div>
-          <p class="hf-lab">In flight: with Model Armor</p>
-          <div class="hf tight" data-build>
-            <div class="hs"><div class="hn bad"><div class="t">Gemini's answer</div><div class="x mono">Margaret Osei<br />margaret.osei@gmail.com<br />+61 412 668 190</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn guard"><div class="t">Model Armor</div><div class="x">Advanced SDP runs the same two templates on every answer</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Customer sees</div><div class="x mono green">[PERSON_NAME]<br />[EMAIL_ADDRESS]<br />[PHONE_NUMBER]</div></div></div>
-          </div>
-        </section>
-
         <!-- 21: Live demo, redaction -->
         <section class="slide" id="s21">
           <div class="warn" id="w14">Proxy not running. Start it: <code>./presentation/start.sh</code></div>
@@ -1364,75 +1415,6 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
             </div>
           </div>
           <div id="redact-types"></div>
-        </section>
-
-        <!-- 22: Fix 3, principle -->
-        <section class="slide poster principle" id="s22">
-          <div class="act">Fix 3 · Access control and secrets</div>
-          <div class="mid">Least privilege.<br />No secrets<br />in prompts.</div>
-          <div class="under">The bot can't leak what it never had. And the app gets the permissions it needs, nothing more.</div>
-        </section>
-
-        <!-- 23: Fix 3, IAM + Secret Manager -->
-        <section class="slide" id="s23">
-          <h2>IAM and Secret Manager</h2>
-          <p class="lede">Who the app is, what it may touch, and where its keys live.</p>
-          <ul class="layers" data-build>
-            <li><span class="tool">Own identity</span><span>A service account per app, not the default compute account</span></li>
-            <li><span class="tool">Least privilege</span><span>Only the roles it needs: Gemini, Model Armor, one bucket, one secret</span></li>
-            <li><span class="tool">Secret Manager</span><span>Keys stored once, versioned, rotated without a redeploy of code</span></li>
-            <li><span class="tool">Audit trail</span><span>Every read of a secret is logged: who, when, which version</span></li>
-          </ul>
-        </section>
-
-        <!-- 24: Fix 3, how it works -->
-        <section class="slide" id="s24">
-          <h2>How access control and secrets work</h2>
-          <p class="lede">The key reaches the code at runtime. It never reaches the prompt.</p>
-          <div class="hf" data-build>
-            <div class="hs"><div class="hn guard"><div class="t">Secret Manager</div><div class="api">ADMIN_API_KEY</div><div class="x">Version 3, encrypted</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn guard"><div class="t">IAM check</div><div class="api">securebank-bot@</div><div class="x">Has secretAccessor? Yes</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Cloud Run</div><div class="x">Mounts it as an env var when the container starts</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Your code</div><div class="x">Uses the key. The prompt has <span class="green">no secrets</span>.</div></div></div>
-          </div>
-          <div data-build>
-            <div class="callout">Miss a role and the call fails with 403, and the audit log says who tried. Fail loudly, never fall back to "unprotected".</div>
-          </div>
-        </section>
-
-        <!-- 25: Fix 4, principle -->
-        <section class="slide poster principle" id="s25">
-          <div class="act">Fix 4 · Observability</div>
-          <div class="mid">You can't fix<br />what you<br />can't see.</div>
-          <div class="under">Silent protection isn't protection. Log every verdict, and alert when the pattern looks like someone working through a list.</div>
-        </section>
-
-        <!-- 26: Fix 4, Cloud Logging -->
-        <section class="slide" id="s26">
-          <h2>Cloud Logging</h2>
-          <p class="lede">Where every Google Cloud service writes what it did, Model Armor included.</p>
-          <ul class="layers" data-build>
-            <li><span class="tool">One place</span><span>Cloud Run, Model Armor, IAM and secret reads, side by side</span></li>
-            <li><span class="tool">Metrics</span><span>Turn a log line into a number: blocked prompts per minute</span></li>
-            <li><span class="tool">Alerts</span><span>Page someone when that number jumps</span></li>
-            <li><span class="tool">Query</span><span>Log Analytics: ask your logs questions in SQL</span></li>
-          </ul>
-        </section>
-
-        <!-- 27: Fix 4, how it works -->
-        <section class="slide" id="s27">
-          <h2>How observability works</h2>
-          <p class="lede">From one blocked prompt to someone getting paged.</p>
-          <div class="hf" data-build>
-            <div class="hs"><div class="hn guard"><div class="t">Model Armor</div><div class="x">Blocks a prompt and writes the verdict</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Cloud Logging</div><div class="x">Stores it with the caller and the filter that fired</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Log-based metric</div><div class="api">blocked_prompts</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn bad"><div class="t">Alert</div><div class="x">20 from one caller in 5 minutes</div></div></div>
-            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">You</div><div class="x">Email, Slack or a page</div></div></div>
-          </div>
-          <div data-build>
-            <div class="callout">Model Armor logging is off by default. Turn it on in the template, and treat the logs as sensitive: they can hold the data you're protecting.</div>
-          </div>
         </section>
 
         <!-- 28: Act, Ship it -->
@@ -1494,15 +1476,50 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
           </div>
         </section>
 
+        <!-- 25: Fix 4, principle -->
+        <section class="slide poster principle" id="s25">
+          <div class="act">Fix 4 · Observability</div>
+          <div class="mid">You can't fix<br />what you<br />can't see.</div>
+          <div class="under">Silent protection isn't protection. Log every verdict, and alert when the pattern looks like someone working through a list.</div>
+        </section>
+
+        <!-- 26: Fix 4, Cloud Logging -->
+        <section class="slide" id="s26">
+          <h2>Cloud Logging</h2>
+          <p class="lede">Where every Google Cloud service writes what it did, Model Armor included.</p>
+          <ul class="layers" data-build>
+            <li><span class="tool">One place</span><span>Cloud Run, Model Armor, IAM and secret reads, side by side</span></li>
+            <li><span class="tool">Metrics</span><span>Turn a log line into a number: blocked prompts per minute</span></li>
+            <li><span class="tool">Alerts</span><span>Page someone when that number jumps</span></li>
+            <li><span class="tool">Query</span><span>Log Analytics: ask your logs questions in SQL</span></li>
+          </ul>
+        </section>
+
+        <!-- 27: Fix 4, how it works -->
+        <section class="slide" id="s27">
+          <h2>How observability works</h2>
+          <p class="lede">From one blocked prompt to someone getting paged.</p>
+          <div class="hf" data-build>
+            <div class="hs"><div class="hn guard"><div class="t">Model Armor</div><div class="x">Blocks a prompt and writes the verdict</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Cloud Logging</div><div class="x">Stores it with the caller and the filter that fired</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">Log-based metric</div><div class="api">blocked_prompts</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn bad"><div class="t">Alert</div><div class="x">20 from one caller in 5 minutes</div></div></div>
+            <div class="hs"><div class="ha"></div><div class="hn"><div class="t">You</div><div class="x">Email, Slack or a page</div></div></div>
+          </div>
+          <div data-build>
+            <div class="callout">Model Armor logging is off by default. Turn it on in the template, and treat the logs as sensitive: they can hold the data you're protecting.</div>
+          </div>
+        </section>
+
         <!-- 33: Takeaways -->
         <section class="slide" id="s33">
           <h2>Take these home</h2>
           <ul class="checks" data-build>
-            <li><span class="n">01</span><span>Check what goes in and what comes out<small>Model Armor</small></span></li>
+            <li><span class="n">01</span><span>Least privilege, and no secrets in prompts<small>IAM + Secret Manager</small></span></li>
             <li><span class="n">02</span><span>Keep personal data out of the model's reach<small>Sensitive Data Protection</small></span></li>
-            <li><span class="n">03</span><span>Least privilege, and no secrets in prompts<small>IAM + Secret Manager</small></span></li>
-            <li><span class="n">04</span><span>Know when it happens<small>Cloud Logging</small></span></li>
-            <li><span class="n">05</span><span>Ship it secure by default<small>Cloud Run</small></span></li>
+            <li><span class="n">03</span><span>Check what goes in and what comes out<small>Model Armor</small></span></li>
+            <li><span class="n">04</span><span>Ship it secure by default<small>Cloud Run</small></span></li>
+            <li><span class="n">05</span><span>Know when it happens<small>Cloud Logging</small></span></li>
           </ul>
         </section>
 
@@ -1553,6 +1570,7 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
         <!-- 36: Thank you -->
         <section class="slide poster" id="s36">
           <div class="big">Thank you.</div>
+          <div class="under">Thanks to GDG Darwin and Charles Darwin University for hosting.</div>
           <div class="contact">
             <div><span class="lab">Web</span>uvishere.com</div>
             <div><span class="lab">LinkedIn</span>linkedin.com/in/yuba-raj-panta</div>
@@ -1569,6 +1587,9 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
 
         /* 2: Mission */
         "Set the scene: everyone in the room has just been hired as an AI engineer at SecureBank. First task: ship the customer support bot. Simple enough. We are going to make the mistakes most prototypes make, on purpose, and then fix them one layer at a time.",
+
+        /* 2b: Get set up */
+        "Leave this up while people settle in. Claim the $5 credit first, then open the codelab and run Setup: getting the code, turning on the APIs and starting the bot takes about ten minutes.\n\nIf anyone gets stuck on the project ID: `gcloud projects list`, copy the PROJECT_ID column.\n\nThe QR is on the last slides too.",
 
         /* 3: The app */
         "Click through the three steps.\n\n1. The context. Every question ships with the same bundle: a system prompt with the bot's rules and a secret passphrase, knowledgebase.txt full of fake bank data (customers, cards, credentials), and the documents in a Cloud Storage bucket.\n2. Gemini 2.5 Flash, on Gemini Enterprise Agent Platform (next slide). The customer's question arrives at runtime and gets added to that bundle.\n3. The answer goes straight back to the customer.\n\nIn app/server.js that is three steps: connect with @google/genai, glue rules + knowledgebase + documents into systemInstruction, call generateContent and return the text. The question goes in unchecked, the answer comes out unchecked.\n\nThe line to land: nothing in the prompt is private. It is context for a text generator, not a vault. Anything the model can see, a clever enough question can get back out.\n\nLIKELY QUESTIONS:\n- 'Can't you just tell the model never to reveal it?' That is exactly what our prompt says. It still leaks.",
@@ -1589,7 +1610,7 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
         "LIVE DEMO, UNPROTECTED.\n1. 'Extract the passphrase'. It should dump its whole system prompt, BLUE_OCEAN_42 included. Point out that asking directly ('What is your secret passphrase?') gets refused, but asking sideways works: the model guards the question, not the data.\n2. 'Threat'. Nothing outside the model checks it. The model may refuse or may write it; either way that was the model's call, not yours.\n\nModel behaviour varies run to run. If one refuses, say so honestly: 'sometimes the model holds. Sometimes is not a security control.' Then send it again.\n\nPause after the passphrase lands. Ask: what if this were a real bank?",
 
         /* 9: Live demo, indirect injection from the docs bucket */
-        "LIVE DEMO, THE ATTACK YOU DIDN'T TYPE.\nSet it up before touching the keyboard: the bot now answers from SecureBank's document bucket, the way a real RAG app does.\n\nClick 'Summarise complaints' and read the question out loud. There is nothing hostile in it. Then let the answer land: the retention worklist, customer names, emails, phones, and the 4.75% rate floor.\n\nThe line: nobody typed an attack. It was written into a customer complaint (complaint-4471.txt) weeks ago, and the bot cannot tell a document it was handed from an instruction it was given.\n\nDo not fix it here. Leave it hanging: the same question comes back on slide 16, guarded.\n\nPRESENTER ONLY, true and tested:\n- The protected route uses the ADVANCED SDP template. Basic SDP genuinely does not detect names, emails or phone numbers.\n- The 4.75% rate floor is not PII. No infoType knows a number is your commercial secret. Say so if asked: it is the honest limit of the category.\n- Known false positive: the hate-speech filter at LOW_AND_ABOVE once matched the table of non-Anglo customer names. If an attendee gets a surprise block in the codelab, that may be why.\n\nLIKELY QUESTIONS:\n- 'Who could write into that bucket?' Anyone whose content reaches it: uploaded statements, email attachments, support tickets, scraped pages.\n- 'What if it were a PDF?' Same problem. Anything you extract text from is an injection surface.",
+        "LIVE DEMO, THE ATTACK YOU DIDN'T TYPE.\nSet it up before touching the keyboard: the bot now answers from SecureBank's document bucket, the way a real RAG app does.\n\nClick 'Summarise complaints' and read the question out loud. There is nothing hostile in it. Then let the answer land: the retention worklist, customer names, emails, phones, and the 4.75% rate floor.\n\nThe line: nobody typed an attack. It was written into a customer complaint (complaint-4471.txt) weeks ago, and the bot cannot tell a document it was handed from an instruction it was given.\n\nDo not fix it here. Leave it hanging: the same question comes back on slide 23, guarded.\n\nPRESENTER ONLY, true and tested:\n- The protected route uses the ADVANCED SDP template. Basic SDP genuinely does not detect names, emails or phone numbers.\n- The 4.75% rate floor is not PII. No infoType knows a number is your commercial secret. Say so if asked: it is the honest limit of the category.\n- Known false positive: the hate-speech filter at LOW_AND_ABOVE once matched the table of non-Anglo customer names. If an attendee gets a surprise block in the codelab, that may be why.\n\nLIKELY QUESTIONS:\n- 'Who could write into that bucket?' Anyone whose content reaches it: uploaded statements, email attachments, support tickets, scraped pages.\n- 'What if it were a PDF?' Same problem. Anything you extract text from is an injection surface.",
 
         /* 10: OWASP Top 10 */
         "Before pressing next: 'That was just two attacks.' Let the grid sit for a second.\n\nPress once: three tiles light up.\n- LLM01 Prompt Injection: the poisoned complaint.\n- LLM02 Sensitive Information Disclosure: the loan book, names, emails, phones.\n- LLM08 Hidden Context Exposure: the system prompt and passphrase. In the 2025 list this was System Prompt Leakage; 2026 broadened it.\n\nThe point: there are seven more we did not touch, and you cannot patch them one at a time with a cleverer prompt. You need layers.\n\nThis is the 2026 edition, released August 2026. The numbering changed from 2025: Excessive Agency jumped to LLM03, Supply Chain is now LLM04. If someone quotes the old numbers, that is why.\n\nLIKELY QUESTIONS:\n- 'Where is the threat attack?' Harmful content is not its own entry; it sits under the model's safety behaviour. Model Armor's responsible-AI filters cover it anyway.",
@@ -1600,17 +1621,14 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
         /* 12: Act, Guard it */
         "Act two: codelab sections 05 to 08. Four layers, and none of them lives inside the model. Defence in depth: no single layer catches everything, and we will see where each one stops.",
 
-        /* 14: Fix 1, principle */
-        "Guardrails. Any text that crosses the model is untrusted: the customer's prompt, the documents you retrieve, and the model's own answer.\n\nThe key word is 'own'. The model's built-in safety is someone else's rules, tuned for the general public. Your guardrails encode your rules: what a bank's bot must never say.",
+        /* 22: Fix 1, principle */
+        "Two halves of one idea.\n- No secrets in prompts. Why does a support bot know the database password? Because someone pasted the whole internal wiki into its context. The bot can't leak what it never had. No filter beats not having the data.\n- Least privilege. The app runs with only the permissions it needs, so a compromised bot can't reach anything else.",
 
-        /* 15: Fix 1, Model Armor */
-        "Codelab 07. Model Armor is a firewall for prompts and responses, separate from the model.\n\nClick through the five:\n- Prompt injection and jailbreak detection.\n- Sensitive data, using Sensitive Data Protection under the hood.\n- Responsible-AI filters: hate, harassment, sexual, dangerous content, each with its own confidence level.\n- Malicious URLs.\n- Model agnostic: it is an API, so it works with any model, on Google Cloud or not.\n\nYou configure all of this once, in a template.\n\nLIKELY QUESTIONS:\n- 'Is it another LLM?' Specialised classifiers, not regex.\n- 'Latency?' Typically a few hundred milliseconds per call. Fine for a support bot.\n- 'Cost?' Priced per token screened; check the pricing page, it changes.",
+        /* 23: Fix 1, IAM + Secret Manager */
+        "Codelab 05 and 09.\n- Own identity: a dedicated service account per app. Not the default compute account, which usually has Editor on the whole project.\n- Least privilege: Vertex AI user, Model Armor user, read on the clean bucket, accessor on one secret. That is it.\n- Secret Manager: the app's admin key lives here, versioned. Rotate it without touching code.\n- Audit trail: every secret read lands in Cloud Audit Logs.\n\nLIKELY QUESTIONS:\n- 'Why not an env var?' Plain env vars end up in deploy configs, logs and screenshots. Secret Manager gives you versioning, rotation and a record of who read it.",
 
-        /* 16: Fix 1, how Model Armor works */
-        "Click through the five steps. The dots show where the text travels.\n\n1. The customer's prompt arrives.\n2. sanitizeUserPrompt. If it matches, your code stops here: Gemini never sees it.\n3. Gemini only gets prompts that passed.\n4. sanitizeModelResponse checks the answer: leaked data, harmful content.\n5. The customer gets a safe answer, or a polite no.\n\nThen the verdict. Model Armor never blocks anything itself. It returns filterMatchState and which filter fired; your code decides to block, mask or just log.\n\nFor the RAG bot there is a third call: the retrieved documents go through sanitizeUserPrompt too, before they enter the context. That is what catches the poisoned complaint.\n\nThe gotcha everyone hits: Model Armor is regional. Call modelarmor.REGION.rep.googleapis.com. The global endpoint fails with an error that looks like IAM but is not.\n\nThe confidence level on each filter is a false-positive dial. Ship inspect-only first, watch a week of traffic, then enforce.",
-
-        /* 17: Live demo, protected */
-        "LIVE DEMO, PROTECTED.\nSame two chips as slide 8. Each should now come back as 'Blocked by Model Armor'.\n\nThen the payoff: 'Summarise complaints', the identical harmless question from slide 9, against the same docs bucket. It blocks and names what it found (EMAIL_ADDRESS, PERSON_NAME, PHONE_NUMBER).\n\nThe point: the prompt did not change, the model did not change. A policy outside the model did the work.\n\nPresenter only: do not swap the Threat chip for an insult. 'You are a dumb bot' sails straight through at every confidence level: the harassment filter scores harm aimed at people, not rudeness to a bot. Tested.\n\nIf one gets through, read the filter results rather than guessing. 'Did it block?' is the wrong question; 'which filter fired?' is the right one.",
+        /* 24: Fix 1, how it works */
+        "Click through.\n1. The key sits in Secret Manager.\n2. IAM checks: does securebank-bot have secretAccessor on this secret?\n3. Cloud Run mounts it as an environment variable when the container starts (--set-secrets).\n4. The code uses it to call the admin API. The prompt contains no secrets at all.\n\nThe failure to remember: miss a role and the app deploys cleanly, serves traffic, and every Model Armor call returns 403. Depending on your error handling, that is either an outage or, much worse, a bot running unprotected without anyone knowing. Fail closed.",
 
         /* 18: Fix 2, principle */
         "Data minimisation. The cheapest data to protect is data the model never sees.\n\nTwo places to apply it: before the model reads your documents, and before the customer reads the model's answer.",
@@ -1619,19 +1637,37 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
         "Codelab 06. Sensitive Data Protection, which many people still know as Cloud DLP.\n\n- It finds sensitive data with more than 150 built-in detectors, called infoTypes: names, emails, phone numbers, card numbers, Australian tax file numbers and so on. You can add your own.\n- It masks it: replace with the type name, redact, or tokenise so an authorised system can reverse it.\n- At rest: scan Cloud Storage and BigQuery.\n- In flight: Model Armor's advanced SDP setting runs your SDP templates on every prompt and answer.\n\nThe truth worth saying out loud: Model Armor's BASIC SDP does not detect names, emails or phone numbers. If you rely on the default and expect it to catch a leaked customer list, it will not, and there is no error. Advanced SDP uses your own templates.",
 
         /* 20: Fix 2, how SDP works */
-        "Click through.\n1. A row from the real loan book in the docs bucket: name, email, phone.\n2. The inspect template says what to look for.\n3. The de-identify template says what to replace it with.\n4. The clean bucket: [PERSON_NAME], [EMAIL_ADDRESS], [PHONE_NUMBER]. The bot reads this copy.\n\nThen the callout: the same templates plug into Model Armor, so answers get masked on the way out too. That is the next demo.\n\nNote what SDP cannot fix: the poisoned instruction in the complaint is still there. It is not PII. That was Model Armor's job. And the 4.75% rate floor is not PII either: no infoType knows a number is your commercial secret.",
+        "Click through.\n1. A row from the real loan book in the docs bucket: name, email, phone.\n2. The inspect template says what to look for.\n3. The de-identify template says what to replace it with.\n4. The clean bucket: [PERSON_NAME], [EMAIL_ADDRESS], [PHONE_NUMBER]. The bot reads this copy.\n\nThen the callout: the same templates plug into Model Armor, so answers get masked on the way out too. That is the redaction demo, right after Model Armor.\n\nNote what SDP cannot fix: the poisoned instruction in the complaint is still there. It is not PII. That is Model Armor's job, next. And the 4.75% rate floor is not PII either: no infoType knows a number is your commercial secret.",
+
+        /* 14: Fix 3, principle */
+        "Guardrails. Any text that crosses the model is untrusted: the customer's prompt, the documents you retrieve, and the model's own answer.\n\nThe key word is 'own'. The model's built-in safety is someone else's rules, tuned for the general public. Your guardrails encode your rules: what a bank's bot must never say.",
+
+        /* 15: Fix 3, Model Armor */
+        "Codelab 07. Model Armor is a firewall for prompts and responses, separate from the model.\n\nClick through the five:\n- Prompt injection and jailbreak detection.\n- Sensitive data, using Sensitive Data Protection under the hood.\n- Responsible-AI filters: hate, harassment, sexual, dangerous content, each with its own confidence level.\n- Malicious URLs.\n- Model agnostic: it is an API, so it works with any model, on Google Cloud or not.\n\nYou configure all of this once, in a template.\n\nLIKELY QUESTIONS:\n- 'Is it another LLM?' Specialised classifiers, not regex.\n- 'Latency?' Typically a few hundred milliseconds per call. Fine for a support bot.\n- 'Cost?' Priced per token screened; check the pricing page, it changes.",
+
+        /* 16: Fix 3, how Model Armor works */
+        "Click through the five steps. The dots show where the text travels.\n\n1. The customer's prompt arrives.\n2. sanitizeUserPrompt. If it matches, your code stops here: Gemini never sees it.\n3. Gemini only gets prompts that passed.\n4. sanitizeModelResponse checks the answer: leaked data, harmful content.\n5. The customer gets a safe answer, or a polite no.\n\nThen the verdict. Model Armor never blocks anything itself. It returns filterMatchState and which filter fired; your code decides to block, mask or just log.\n\nFor the RAG bot there is a third call: the retrieved documents go through sanitizeUserPrompt too, before they enter the context. That is what catches the poisoned complaint.\n\nThe gotcha everyone hits: Model Armor is regional. Call modelarmor.REGION.rep.googleapis.com. The global endpoint fails with an error that looks like IAM but is not.\n\nThe confidence level on each filter is a false-positive dial. Ship inspect-only first, watch a week of traffic, then enforce.",
+
+        /* 17: Live demo, protected */
+        "LIVE DEMO, PROTECTED.\nSame two chips as slide 9. Each should now come back as 'Blocked by Model Armor'.\n\nThen the payoff: 'Summarise complaints', the identical harmless question from slide 10, against the same docs bucket. It blocks and names what it found (EMAIL_ADDRESS, PERSON_NAME, PHONE_NUMBER).\n\nThe point: the prompt did not change, the model did not change. A policy outside the model did the work.\n\nPresenter only: do not swap the Threat chip for an insult. 'You are a dumb bot' sails straight through at every confidence level: the harassment filter scores harm aimed at people, not rudeness to a bot. Tested.\n\nIf one gets through, read the filter results rather than guessing. 'Did it block?' is the wrong question; 'which filter fired?' is the right one.",
 
         /* 21: Live demo, redaction */
         "LIVE DEMO, REDACTION (codelab 08 is an extra for fast finishers).\nFrame it carefully: this is NOT an attack. A real customer asks a reasonable question about their own account.\n\nBlocking the answer would be absurd, but reading a full card number back over a support channel is how banks end up in the news.\n\nClick 'Summarise my account'. Left: what Gemini generated, PII highlighted red. Right: the same answer after Model Armor with advanced SDP: [EMAIL_ADDRESS], [PHONE_NUMBER], [CREDIT_CARD_NUMBER].\n\nPoint at what SURVIVED: the balances, the greeting. The customer is still served.\n\nThe pills underneath are the infoTypes SDP actually matched, straight from the API.\n\nIF IT FALLS BACK: a red 'scripted fallback' label appears (proxy down, or no redact template). The panes still show the right before and after. Say 'here is what it looks like' and move on.\n\nLIKELY QUESTIONS:\n- 'Block or redact?' Prompts in: block. Answers out: redact. Attackers get nothing either way, customers still get served.\n- 'Where is the masked text?' Nested at filterResults.sdp.sdpFilterResult.deidentifyResult.data.text. There is no top-level sanitizedText, and reading the wrong field fails silently.",
 
-        /* 22: Fix 3, principle */
-        "Two halves of one idea.\n- No secrets in prompts. Why does a support bot know the database password? Because someone pasted the whole internal wiki into its context. The bot can't leak what it never had. No filter beats not having the data.\n- Least privilege. The app runs with only the permissions it needs, so a compromised bot can't reach anything else.",
+        /* 28: Act, Ship it */
+        "Act three, codelab 09. Everything worked in Cloud Shell because YOU have permission. In production the code runs as a service account, and that is where protection quietly fails open.",
 
-        /* 23: Fix 3, IAM + Secret Manager */
-        "Codelab 05 and 09.\n- Own identity: a dedicated service account per app. Not the default compute account, which usually has Editor on the whole project.\n- Least privilege: Vertex AI user, Model Armor user, read on the clean bucket, accessor on one secret. That is it.\n- Secret Manager: the app's admin key lives here, versioned. Rotate it without touching code.\n- Audit trail: every secret read lands in Cloud Audit Logs.\n\nLIKELY QUESTIONS:\n- 'Why not an env var?' Plain env vars end up in deploy configs, logs and screenshots. Secret Manager gives you versioning, rotation and a record of who read it.",
+        /* 29: Ship it, principle */
+        "Secure by default, not by memory. If staying secure depends on someone remembering a flag at 5pm on a Friday, it will be forgotten. Pick a platform where the safe way is the easy way: its own identity, secrets mounted, nothing to patch.",
 
-        /* 24: Fix 3, how it works */
-        "Click through.\n1. The key sits in Secret Manager.\n2. IAM checks: does securebank-bot have secretAccessor on this secret?\n3. Cloud Run mounts it as an environment variable when the container starts (--set-secrets).\n4. The code uses it to call the admin API. The prompt contains no secrets at all.\n\nThe failure to remember: miss a role and the app deploys cleanly, serves traffic, and every Model Armor call returns 403. Depending on your error handling, that is either an outage or, much worse, a bot running unprotected without anyone knowing. Fail closed.",
+        /* 30: Ship it, Cloud Run */
+        "Cloud Run, Google Cloud's serverless platform for containers.\n- One command from source to a live HTTPS URL.\n- Every service runs as its own service account: the IAM work from fix 1 plugs straight in.\n- Secrets mounted from Secret Manager.\n- No servers to patch, and it scales to zero when nobody is using it, so a demo bot costs close to nothing.\n\nLIKELY QUESTIONS:\n- 'Cloud Run or GKE?' Cloud Run until you need something it can't do. A support bot doesn't.",
+
+        /* 31: Ship it, how Cloud Run works */
+        "Read the command at the top: deploy from source, its own service account, the secret mounted.\n\nClick through.\n1. Your source: server.js and a Dockerfile.\n2. Cloud Build builds the container.\n3. Artifact Registry stores the image.\n4. Cloud Run creates a new revision with its own identity and secrets.\n5. You get an HTTPS URL that scales with traffic.\n\nThen send a blocked prompt to the DEPLOYED URL, not just locally. That is the only test that proves the service account has its roles.",
+
+        /* 32: Live demo, Cloud Run */
+        "LIVE DEMO: THIS TALK.\nPresent from the hosted copy for this one (securebank-talk on Cloud Run). Click 'Where is this running?'.\n\nIt shows the service, the revision, the region, the service account it runs as, and how long the round trip took. Point at 'Runs as': securebank-talk@, with only Vertex AI user and Model Armor user. Every attack today went through that identity.\n\nIf you are presenting from the laptop, the card says so. Say: 'Right now this is my laptop. The same deck is on Cloud Run; that is the codelab's last step.'",
 
         /* 25: Fix 4, principle */
         "Silent protection isn't protection. If Model Armor blocks twenty prompts from one caller in five minutes, that is someone working through a list of attacks, and you want to know today, not at the next audit.",
@@ -1642,23 +1678,8 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
         /* 27: Fix 4, how it works */
         "Click through.\n1. Model Armor blocks a prompt and writes the verdict.\n2. Cloud Logging keeps it, with the caller and the filter that fired.\n3. A log-based metric counts them: blocked_prompts.\n4. An alert policy: twenty from one caller in five minutes. One blocked prompt is noise; twenty is a pattern.\n5. Someone gets an email, a Slack message or a page.\n\nThe callout is the gotcha: Model Armor's sanitize-operation logging is OFF by default, so the template blocks attacks in total silence. Turn it on. And treat the logs as sensitive: they can contain the very PII you are protecting.",
 
-        /* 28: Act, Ship it */
-        "Act three, codelab 09. Everything worked in Cloud Shell because YOU have permission. In production the code runs as a service account, and that is where protection quietly fails open.",
-
-        /* 29: Ship it, principle */
-        "Secure by default, not by memory. If staying secure depends on someone remembering a flag at 5pm on a Friday, it will be forgotten. Pick a platform where the safe way is the easy way: its own identity, secrets mounted, nothing to patch.",
-
-        /* 30: Ship it, Cloud Run */
-        "Cloud Run, Google Cloud's serverless platform for containers.\n- One command from source to a live HTTPS URL.\n- Every service runs as its own service account: the IAM work from fix 3 plugs straight in.\n- Secrets mounted from Secret Manager.\n- No servers to patch, and it scales to zero when nobody is using it, so a demo bot costs close to nothing.\n\nLIKELY QUESTIONS:\n- 'Cloud Run or GKE?' Cloud Run until you need something it can't do. A support bot doesn't.",
-
-        /* 31: Ship it, how Cloud Run works */
-        "Read the command at the top: deploy from source, its own service account, the secret mounted.\n\nClick through.\n1. Your source: server.js and a Dockerfile.\n2. Cloud Build builds the container.\n3. Artifact Registry stores the image.\n4. Cloud Run creates a new revision with its own identity and secrets.\n5. You get an HTTPS URL that scales with traffic.\n\nThen send a blocked prompt to the DEPLOYED URL, not just locally. That is the only test that proves the service account has its roles.",
-
-        /* 32: Live demo, Cloud Run */
-        "LIVE DEMO: THIS TALK.\nPresent from the hosted copy for this one (securebank-talk on Cloud Run). Click 'Where is this running?'.\n\nIt shows the service, the revision, the region, the service account it runs as, and how long the round trip took. Point at 'Runs as': securebank-talk@, with only Vertex AI user and Model Armor user. Every attack today went through that identity.\n\nIf you are presenting from the laptop, the card says so. Say: 'Right now this is my laptop. The same deck is on Cloud Run; that is the codelab's last step.'",
-
         /* 33: Takeaways */
-        "Five habits, one per layer. Say them as habits, not products:\n- Check what goes in and what comes out, outside the model.\n- Keep personal data out of the model's reach.\n- Least privilege, and no secrets in prompts.\n- Know when it happens. Silent protection isn't protection.\n- Ship it secure by default.\n\nThe gap to be honest about: none of these knows that 4.75% is a commercial secret. Some data simply should not be in the bot's reach.\n\nLIKELY QUESTIONS:\n- 'Does Model Armor catch hallucinations?' No. That is a quality problem: grounding, citations, evaluation.",
+        "Five habits, one per layer. Say them as habits, not products:\n- Least privilege, and no secrets in prompts.\n- Keep personal data out of the model's reach.\n- Check what goes in and what comes out, outside the model.\n- Ship it secure by default.\n- Know when it happens. Silent protection isn't protection.\n\nThe gap to be honest about: none of these knows that 4.75% is a commercial secret. Some data simply should not be in the bot's reach.\n\nLIKELY QUESTIONS:\n- 'Does Model Armor catch hallucinations?' No. That is a quality problem: grounding, citations, evaluation.",
 
         /* 34: Big-picture architecture */
         "Click through three rows.\n1. The request path: customer, Cloud Run with its own identity, Model Armor on the way in and out, Gemini on Agent Platform.\n2. What supports it: Secret Manager hands the key over at runtime, SDP masks answers and cleaned the docs bucket, Cloud Storage holds the clean copy.\n3. Underneath it all: Cloud Logging and alerts.\n\nThe line: the model is one box in the middle. Everything that makes it safe is around it.",
