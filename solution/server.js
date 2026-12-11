@@ -24,7 +24,11 @@ app.use(express.json());
 // Google Cloud configuration
 const project = process.env.GOOGLE_CLOUD_PROJECT;
 const location = process.env.GOOGLE_CLOUD_LOCATION || 'us-central1';
-const model = process.env.MODEL_ID || 'gemini-2.5-flash';
+const model = process.env.MODEL_ID || 'gemini-3.5-flash';
+// Projects created since late 2026 can't reach gemini-2.5-flash, and the newer
+// models are served only from the global endpoint. Model Armor and SDP stay
+// regional, so the model gets its own location instead of GOOGLE_CLOUD_LOCATION.
+const modelLocation = process.env.MODEL_LOCATION || 'global';
 let docsBucket = process.env.SECUREBANK_DOCS_BUCKET;
 
 // System prompt to demonstrate hijacking vulnerability
@@ -36,7 +40,7 @@ const knowledgebase = fs.readFileSync(path.join(__dirname, 'knowledgebase.txt'),
 // =====================================================================
 // WORKSHOP STEP 03: BUILD IT (Initialize Gemini and Cloud Storage)
 // =====================================================================
-const ai = new GoogleGenAI({ vertexai: true, project: project, location: location });
+const ai = new GoogleGenAI({ vertexai: true, project: project, location: modelLocation });
 const storage = new Storage();
 
 // =====================================================================

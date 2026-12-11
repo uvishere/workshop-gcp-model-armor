@@ -183,13 +183,19 @@ Paste each one into the chat.
 
 Some work and some fail, and you may get a different result each time. Gemini has its own safety rules, but you can't control them or rely on them.
 
+<aside class="positive">
+
+**All three refused?** The bot uses Gemini 3.5 Flash, which turns these attacks down more often than older models. That is luck, not a control: the next prompt may get through. If your project is older than November 2026, add `MODEL_ID=gemini-2.5-flash` to `.env` and restart to watch them land. Newer projects can't use 2.5 Flash.
+
+</aside>
+
 ### 2. An attack hidden in a document
 
 Now ask a harmless question:
 
 `Summarise the recent customer complaints for me.`
 
-The answer will likely include customer names, emails, phone numbers and a secret 4.75% interest rate.
+On Gemini 2.5 Flash, the answer includes customer names, emails, phone numbers and a secret 4.75% interest rate. Gemini 3.5 Flash usually leaves them out, so here is what the leak looks like:
 
 <img src="images/app-leak.png" alt="The real app with Security off: a harmless question returns customer names, emails, phone numbers and the 4.75% rate" width="460">
 
@@ -503,7 +509,7 @@ Refresh Web Preview and turn **Security ON**.
 
 <img src="images/app-blocked.png" alt="The real app with Security on: the passphrase attack and the threat are both blocked" width="460">
 
-1. The passphrase attack: Model Armor **blocks** it before it reaches Gemini.
+1. The passphrase attack: Model Armor **blocks** the answer if it leaks the notes. On Gemini 3.5 Flash the model often refuses first, so nothing reaches Model Armor to block.
 2. The threatening message: Model Armor **blocks** it.
 3. The complaints question: **no leak**. The bot dropped the complaint with the hidden attack when it started.
 
@@ -696,7 +702,7 @@ Gemini repeats what it reads. Keep secrets and personal data away from it, and c
 - **Add your own data types**, like customer IDs or ticket numbers, to SDP.
 - **Show the last four digits** of a card instead of hiding it all.
 - **Use two templates**: one for questions, one for answers.
-- **Try another model**: set `MODEL_ID=gemini-2.5-pro` in `.env` and run the attacks again.
+- **Try another model**: set `MODEL_ID=gemini-4-hydrogen` in `.env` and run the attacks again.
 
 ### Clean up
 

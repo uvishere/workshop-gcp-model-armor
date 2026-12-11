@@ -312,6 +312,34 @@
         margin-left: 14px;
       }
 
+      /* Feedback QR on the Thank you slide */
+      .rate {
+        position: absolute;
+        right: 64px;
+        top: 50%;
+        transform: translateY(-50%);
+        text-align: center;
+      }
+      .rate img {
+        width: 210px;
+        height: 210px;
+        object-fit: contain;
+        background: #fff;
+        padding: 10px;
+        border-radius: 12px;
+        display: block;
+      }
+      .slide:has(.rate) .big {
+        font-size: 78px;
+      }
+      .rate .lab {
+        margin-top: 12px;
+        font: 600 15px var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--green);
+      }
+
       /* Codelab QR slide */
       .qr {
         display: grid;
@@ -1571,6 +1599,10 @@ pi_and_jailbreak: { matchState: <span class="r">MATCH_FOUND</span>, confidenceLe
         <section class="slide poster" id="s36">
           <div class="big">Thank you.</div>
           <div class="under">Thanks to GDG Darwin and Charles Darwin University for hosting.</div>
+          <div class="rate">
+            <img src="feedback-qr.png" alt="QR code to give feedback on this session" />
+            <div class="lab">Feedback</div>
+          </div>
           <div class="contact">
             <div><span class="lab">Web</span>uvishere.com</div>
             <div><span class="lab">LinkedIn</span>linkedin.com/in/yuba-raj-panta</div>

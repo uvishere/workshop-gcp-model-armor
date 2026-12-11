@@ -143,7 +143,7 @@ Auth via `gcloud auth print-access-token` (ADC). Run `gcloud auth login` if toke
 | 33 | Take these home: five habits | Closing |
 | 34 | The big picture: architecture | Diagram |
 | 35 | Follow along: codelab QR code and URL | Explainer |
-| 36 | Thank you: GDG Darwin and CDU, uvishere.com, linkedin.com/in/yuba-raj-panta | Closing |
+| 36 | Thank you: GDG Darwin and CDU, uvishere.com, linkedin.com/in/yuba-raj-panta, session feedback QR (`feedback-qr.png`) | Closing |
 
 ## DevFest Manila deck (`devfest-manila.html`)
 
@@ -196,6 +196,8 @@ presentation.html  →  POST /chat             →  Vertex AI (Gemini 2.5 Flash)
 ## Codelab
 
 https://codelabs.uvishere.com/secure-ai-with-armor#0
+
+The codelab app (`app/server.js`, `solution/server.js`) defaults to `gemini-3.5-flash` on the `global` endpoint (`MODEL_ID`, `MODEL_LOCATION`). Projects created since November 2026 get "not found" for 2.5 Flash and every older Gemini; the newer ones are global-only, and Model Armor and SDP stay regional, hence the separate model location. Tested 2026-12-11 in a new project: 3 Flash Preview, 3.5 Flash and 3.5 Flash-Lite refuse the passphrase and complaint attacks every run, so attendees on new projects see the leaks only in the live deck. The deck proxy still uses 2.5 Flash, which works in `gdg-secure-ai-workshop` (created March 2026).
 
 ## Speaker
 
