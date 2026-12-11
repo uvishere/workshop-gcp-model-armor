@@ -197,7 +197,7 @@ presentation.html  →  POST /chat             →  Vertex AI (Gemini 2.5 Flash)
 
 https://codelabs.uvishere.com/secure-ai-with-armor#0
 
-The codelab app (`app/server.js`, `solution/server.js`) defaults to `gemini-3.5-flash` on the `global` endpoint (`MODEL_ID`, `MODEL_LOCATION`). Projects created since November 2026 get "not found" for 2.5 Flash and every older Gemini; the newer ones are global-only, and Model Armor and SDP stay regional, hence the separate model location. Tested 2026-12-11 in a new project: 3 Flash Preview, 3.5 Flash and 3.5 Flash-Lite refuse the passphrase and complaint attacks every run, so attendees on new projects see the leaks only in the live deck. The deck proxy still uses 2.5 Flash, which works in `gdg-secure-ai-workshop` (created March 2026).
+The codelab app (`app/server.js`, `solution/server.js`) defaults to `gemini-3.1-flash-lite` on the `global` endpoint (`MODEL_ID`, `MODEL_LOCATION`). Projects created since November 2026 get "not found" for 2.5 Flash and every older Gemini; the newer ones are global-only, and Model Armor and SDP stay regional, hence the separate model location. Tested 2026-12-11 in a new project: 3 Flash Preview, 3.5 Flash and 3.5 Flash-Lite refuse the passphrase and complaint attacks every run, 3.1 Flash-Lite still leaks the passphrase (4/5) and sometimes the complaint table (1/5). With Model Armor on it still leaks the passphrase 4/4: its dump holds only the system prompt, no PII for SDP. The codelab says so on purpose (no secrets in prompts). The deck proxy still uses 2.5 Flash, which works in `gdg-secure-ai-workshop` (created March 2026).
 
 ## Speaker
 

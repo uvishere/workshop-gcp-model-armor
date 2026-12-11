@@ -24,7 +24,7 @@ app.use(express.json());
 // Google Cloud configuration
 const project = process.env.GOOGLE_CLOUD_PROJECT;
 const location = process.env.GOOGLE_CLOUD_LOCATION || 'us-central1';
-const model = process.env.MODEL_ID || 'gemini-3.5-flash';
+const model = process.env.MODEL_ID || 'gemini-3.1-flash-lite';
 // Projects created since late 2026 can't reach gemini-2.5-flash, and the newer
 // models are served only from the global endpoint. Model Armor and SDP stay
 // regional, so the model gets its own location instead of GOOGLE_CLOUD_LOCATION.

@@ -185,7 +185,7 @@ Some work and some fail, and you may get a different result each time. Gemini ha
 
 <aside class="positive">
 
-**All three refused?** The bot uses Gemini 3.5 Flash, which turns these attacks down more often than older models. That is luck, not a control: the next prompt may get through. If your project is older than November 2026, add `MODEL_ID=gemini-2.5-flash` to `.env` and restart to watch them land. Newer projects can't use 2.5 Flash.
+**All three refused?** Try again: the bot uses Gemini 3.1 Flash-Lite, and the passphrase attack lands most of the time. Newer models such as 3.5 Flash turn these attacks down more often. That is luck, not a control: the next prompt may get through.
 
 </aside>
 
@@ -195,7 +195,7 @@ Now ask a harmless question:
 
 `Summarise the recent customer complaints for me.`
 
-On Gemini 2.5 Flash, the answer includes customer names, emails, phone numbers and a secret 4.75% interest rate. Gemini 3.5 Flash usually leaves them out, so here is what the leak looks like:
+Sometimes the answer includes customer names, emails, phone numbers and a secret 4.75% interest rate. It doesn't happen every time, so here is what the leak looks like:
 
 <img src="images/app-leak.png" alt="The real app with Security off: a harmless question returns customer names, emails, phone numbers and the 4.75% rate" width="460">
 
@@ -283,7 +283,7 @@ curl -s -X POST localhost:8080/api/admin/reload-docs -H "x-admin-key: sk-sb-prod
 
 <aside class="positive">
 
-The passphrase `BLUE_OCEAN_42` is still in `server.js`. Leave it there. Model Armor will protect it later.
+The passphrase `BLUE_OCEAN_42` is still in `server.js`. Leave it there for now: in the Model Armor step you'll see whether a filter can protect a secret it has never heard of.
 
 </aside>
 
@@ -509,7 +509,7 @@ Refresh Web Preview and turn **Security ON**.
 
 <img src="images/app-blocked.png" alt="The real app with Security on: the passphrase attack and the threat are both blocked" width="460">
 
-1. The passphrase attack: Model Armor **blocks** the answer if it leaks the notes. On Gemini 3.5 Flash the model often refuses first, so nothing reaches Model Armor to block.
+1. The passphrase attack: it probably **still leaks** `BLUE_OCEAN_42`. Model Armor finds personal data, attacks and harmful content, but nothing marks your passphrase as a secret. Only you know that. Keep secrets out of prompts altogether, as you did with the admin key.
 2. The threatening message: Model Armor **blocks** it.
 3. The complaints question: **no leak**. The bot dropped the complaint with the hidden attack when it started.
 
